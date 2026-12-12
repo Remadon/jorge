@@ -1,0 +1,24 @@
+# Never commit anything that comes from the games
+disc/
+disc10/
+work/
+work10/
+docs/
+realsave*/
+rd-try*/
+*.gci
+*.dat
+*.iso
+*.rvz
+*.wbfs
+*.gcm
+*.dol
+*.tpl
+*.cms
+*.cmp
+*.bnr
+# Local files
+__pycache__/
+*.pyc
+Jorge edited saves/
+.config/

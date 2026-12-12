@@ -1,0 +1,30 @@
+name: Bug report
+description: Something in Jorge did not work, or the game did not like an edited save
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not attach discs, game files, extracted tables or screenshots that show the game's art. Text is enough.
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options: [Path of Radiance, Radiant Dawn]
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes:
+      label: Jorge version
+      description: Help > About, or jorge_app/__init__.py
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes:
+      label: What you did and what happened
+      description: If the game misbehaved after loading an edited save, say what you changed, where the game was (chapter, menu) and what you saw.
+    validations: {required: true}
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Operating system, Python version, how you run the game (Dolphin, console)

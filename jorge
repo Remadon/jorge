@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Jorge: Path of Radiance save editor. `./jorge` opens the window; `./jorge supports ...` etc. run the command-line tools.
+here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+py=(python3 -I)
+
+usage() {
+cat <<'EOT'
+jorge                                   open the window
+jorge --game DISC.iso --save FILE.gci   open the window with a game disc and a save already chosen
+jorge supports list IN.gci [SLOT] [--all]
+jorge supports set  IN.gci OUT.gci SLOT UNIT PARTNER STATE [--force]
+jorge gold IN.gci [SLOT]                show gold;  jorge gold IN.gci OUT.gci SLOT VALUE [--force]  set it
+jorge bonus IN.gci [SLOT]                show Bonus EXP;  jorge bonus IN.gci OUT.gci SLOT VALUE [--force]  set it
+jorge stats IN.gci [SLOT [UNIT]]         show stats and class caps;  jorge stats IN.gci OUT.gci SLOT UNIT HP STR MAG SKL SPD LCK DEF RES [--force]
+jorge skills IN.gci [SLOT [UNIT]]        show skills;  jorge skills IN.gci OUT.gci SLOT UNIT +Knife -Paragon ... [--force]   give or remove them
+jorge forge list GAME | price GAME WEAPON M H C W | show SAVE [SLOT]   the Base forge
+jorge class list x                      list the classes;  jorge class IN.gci OUT.gci SLOT UNIT CLASS [--promote] [--force]
+jorge remove IN.gci OUT.gci SLOT UNIT [--keep-items] [--forget-supports] [--force]   take a unit out of the save
+jorge extras IN.gci                      title-screen extras;  jorge extras IN.gci OUT.gci gba  unlock the GBA link content
+jorge chapter list | show IN.gci [SLOT] CHAPTER | set IN.gci OUT.gci SLOT CHAPTER     move a save between chapters (experimental)
+jorge convoy IN.gci [SLOT]              list the convoy
+jorge convoy add|uses|remove IN.gci OUT.gci SLOT ...    edit it (see tools/economy.py --help)
+jorge info|units|sections FILE.gci      read-only views of a save
+jorge fix IN.gci OUT.gci                recompute checksums the game would reject
+jorge image FILE.gci OUT.png            banner + icons
+Radiant Dawn (the window opens FE10_US.dat too):
+jorge rd FE10_US.dat [SLOT [units [ARMY] | unit NAME]]     file slots; a slot's chapter, gold, convoys and characters
+jorge rd-edit IN.dat OUT.dat SLOT COMMAND ... [--force]    level, stats, weapon ranks, items, convoys, gold, skills, class,
+                                                            removal (rd-edit --help)
+jorge rd-levels IN.dat SLOT UNIT [--levels N] [--bonus] [--seed N] [--apply OUT.dat]    roll level-ups by the game's rules
+jorge rd-import FE9.gci [SLOT]          what Radiant Dawn would take from a finished Path of Radiance save
+jorge dolphin find | disc IMAGE | check IMAGE             Dolphin's tool, which reads Wii disc images
+EOT
+}
+
+case "${1:-}" in
+  ""|--game|--save|gui) [ "${1:-}" = gui ] && shift; exec "${py[@]}" "$here/jorge_app/main.py" "$@" ;;
+  supports) shift; exec "${py[@]}" "$here/tools/supports.py" "$@" ;;
+  gold|bonus) exec "${py[@]}" "$here/tools/economy.py" "$@" ;;
+  stats|class|skills|remove) exec "${py[@]}" "$here/tools/units.py" "$@" ;;
+  forge) shift; exec "${py[@]}" "$here/tools/forge.py" "$@" ;;
+  extras) shift; exec "${py[@]}" "$here/tools/extras.py" "$@" ;;
+  chapter) shift; exec "${py[@]}" "$here/tools/chapter.py" "$@" ;;
+  convoy) exec "${py[@]}" "$here/tools/economy.py" "$@" ;;
+  info|units|sections|fix) exec "${py[@]}" "$here/tools/gci.py" "$@" ;;
+  image) shift; exec "${py[@]}" "$here/tools/gcimage.py" "$@" ;;
+  rd) shift; exec "${py[@]}" "$here/tools/rd_save.py" "$@" ;;
+  rd-edit) shift; exec "${py[@]}" "$here/tools/rd_edit.py" "$@" ;;
+  rd-levels) shift; exec "${py[@]}" "$here/tools/rd_levelup.py" "$@" ;;
+  dolphin) shift; exec "${py[@]}" "$here/tools/dolphin.py" "$@" ;;
+  rd-import) shift; exec "${py[@]}" "$here/tools/rd_import.py" "$@" ;;
+  -h|--help|help) usage ;;
+  *) echo "unknown command: $1" >&2; usage; exit 2 ;;
+esac

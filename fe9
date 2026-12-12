@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Launcher for the Fire Emblem: Path of Radiance save tools. Run from anywhere; paths you pass are relative to where you run it.
+here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+py=(python3 -I)
+
+usage() {
+cat <<'EOF'
+fe9 supports list IN.gci [SLOT] [--all]                          list supports, ranks, waiting conversations
+fe9 supports set  IN.gci OUT.gci SLOT UNIT PARTNER STATE [--force]   edit one pair (writes OUT only, never IN)
+        SLOT: newest | 0x16000 ...   STATE: none | C | B | A | pending-C | pending-B | pending-A
+fe9 info    FILE.gci                  slots, chapter, gold, CRC status
+fe9 units   FILE.gci [SLOT] [growth,ranks,skills,supports]
+fe9 convoy  FILE.gci [SLOT]
+fe9 sections FILE.gci [SLOT]
+fe9 fix     IN.gci OUT.gci            recompute CRCs the game would reject
+fe9 image   FILE.gci OUT.png          banner + icons
+EOF
+}
+
+case "${1:-}" in
+  supports) shift; exec "${py[@]}" "$here/tools/supports.py" "$@" ;;
+  info|units|convoy|sections|fix) exec "${py[@]}" "$here/tools/gci.py" "$@" ;;
+  image) shift; exec "${py[@]}" "$here/tools/gcimage.py" "$@" ;;
+  *) usage ;;
+esac
